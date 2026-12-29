@@ -42,3 +42,14 @@ Buka situs GitHub Pages, lalu tekan **Ctrl+Shift+R**. Jika data beranda tidak mu
 
 - Ganti password akun default (`123456`) segera setelah akun dibuat.
 - Jangan memasukkan token atau password ke dalam berkas frontend. Hanya `GAS_URL` yang boleh ada di sana.
+
+## Bagian E — Aktifkan Reset Password
+
+1. Di Apps Script, tambahkan file `.gs` baru bernama `Password` dan tempel isi `Password.gs`.
+2. Di `Kode.gs`, ganti fungsi `doLogin` dan `requireRole_` dengan versi dari `KodeGs-patch.gs`. Hapus versi lama agar tidak ada nama fungsi ganda.
+3. Ganti isi `Api.gs` dengan versi terbaru (ada dua rute baru).
+4. Deploy ulang: **Deploy → Manage deployments → Edit → New version → Deploy**.
+5. Di situs, Super Admin membuka **Kelola Pengguna → Ubah** pada akun lain, lalu klik **Reset Password**. Password sementara ditampilkan sekali; berikan kepada pengguna.
+6. Pengguna login dengan password sementara, lalu wajib membuat password baru sebelum bisa memakai menu admin.
+
+Catatan: sesi lama pengguna yang di-reset tetap aktif sampai masa berlakunya habis (6 jam). Untuk memutusnya segera, nonaktifkan akun (Status Akun: Nonaktif) lalu aktifkan kembali.

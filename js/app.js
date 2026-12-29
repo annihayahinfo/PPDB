@@ -2258,6 +2258,7 @@ try { applyImageStyles(); } catch (e) { console.error(e); }
       <div class="form-field-group"><label>Password Baru</label>
         <input type="password" class="form-control" id="uePassword" placeholder="Kosongkan jika tidak ingin mengganti" autocomplete="new-password">
         <small class="text-muted">Minimal 6 karakter.</small></div>
+        ${u.ID !== AppState.user.userId ? `<div class="mb-3"><button type="button" class="btn btn-sm btn-outline-warning" id="ueResetBtn" data-uid="${escAttr(u.ID)}" data-uname="${escAttr(u.Username)}"><i class="bi bi-key"></i> Reset Password (buat sementara)</button></div>` : ''}
       <div class="row">
         <div class="col-md-6 form-field-group"><label>Role</label>
           <select class="form-select" id="ueRole">${ROLE_OPTS.map(r => `<option value="${r[0]}" ${u.Role === r[0] ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>
@@ -2400,4 +2401,120 @@ try { applyImageStyles(); } catch (e) { console.error(e); }
 
   const _rap2 = renderAdminPage;
   renderAdminPage = function (page, params) { if (page === 'konten') { renderAdminKonten(); return; } _rap2(page, params); };
+})();
+
+
+// ════════════════════════════════════════════════════════
+// UPGRADE — Reset password oleh Super Admin & ganti password wajib saat login
+// (ditambahkan di akhir; kode lama tidak diubah)
+// ════════════════════════════════════════════════════════
+(function () {
+  function showModalEl_(html, opts) {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal fade';
+    wrap.tabIndex = -1;
+    wrap.innerHTML = html;
+    document.body.appendChild(wrap);
+    const modal = new bootstrap.Modal(wrap, opts || {});
+    wrap.addEventListener('hidden.bs.modal', function () { modal.dispose(); wrap.remove(); });
+    modal.show();
+    return { el: wrap, modal: modal };
+  }
+
+  // Tampilkan password sementara sekali saja
+  function showTempPassword_(username, temp) {
+    const r = showModalEl_(`
+      <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Password Sementara</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <p>Berikan password ini kepada <strong>${escAttr(username)}</strong>. Password hanya tampil sekali.</p>
+          <div class="input-group mb-2">
+            <input class="form-control font-monospace" readonly value="${escAttr(temp)}">
+            <button class="btn btn-outline-secondary" type="button" id="tmpPwCopy"><i class="bi bi-clipboard"></i> Salin</button>
+          </div>
+          <small class="text-muted">Pengguna wajib mengganti password ini saat login berikutnya.</small>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-primary-brand" data-bs-dismiss="modal">Selesai</button></div>
+      </div></div>`);
+    r.el.querySelector('#tmpPwCopy').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(temp).then(function () { showToast('Disalin', 'Password sementara disalin.', 'success'); });
+    });
+  }
+
+  // Tombol Reset Password di form ubah akun (Super Admin)
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('#ueResetBtn');
+    if (!btn) return;
+    if (!AppState.user || AppState.user.role !== 'superadmin') return;
+    const uname = btn.dataset.uname;
+    if (!confirm('Buat password sementara untuk "' + uname + '"? Password lama tidak berlaku lagi.')) return;
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false;
+        if (res && res.success) {
+          const inst = bootstrap.Modal.getInstance(document.getElementById('formModal'));
+          if (inst) inst.hide();
+          showTempPassword_(res.data.Username, res.data.TempPassword);
+        } else showToast('Gagal', (res && res.message) || 'Gagal reset password', 'danger');
+      })
+      .withFailureHandler(err => { btn.disabled = false; showToast('Error', err.message, 'danger'); })
+      .resetUserPassword(AppState.token, btn.dataset.uid);
+  });
+
+  // Modal wajib ganti password (tidak bisa ditutup)
+  window.openForcedPasswordChange_ = function () {
+    const r = showModalEl_(`
+      <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <form id="fpForm">
+          <div class="modal-header"><h5 class="modal-title">Ganti Password Anda</h5></div>
+          <div class="modal-body">
+            <p class="small text-muted">Password Anda masih berupa password sementara. Buat password baru untuk melanjutkan.</p>
+            <div class="form-field-group"><label>Password Sementara</label>
+              <input type="password" class="form-control" id="fpOld" required autocomplete="current-password"></div>
+            <div class="form-field-group"><label>Password Baru</label>
+              <input type="password" class="form-control" id="fpNew" required minlength="6" autocomplete="new-password">
+              <small class="text-muted">Minimal 6 karakter.</small></div>
+            <div class="form-field-group"><label>Ulangi Password Baru</label>
+              <input type="password" class="form-control" id="fpNew2" required minlength="6" autocomplete="new-password"></div>
+            <div id="fpErr" class="alert alert-danger py-2 small" style="display:none;"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary-brand w-100" id="fpBtn">Simpan Password Baru</button>
+          </div>
+        </form>
+      </div></div>`, { backdrop: 'static', keyboard: false });
+
+    r.el.querySelector('#fpForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      const err = r.el.querySelector('#fpErr');
+      const btn = r.el.querySelector('#fpBtn');
+      const oldP = r.el.querySelector('#fpOld').value;
+      const n1 = r.el.querySelector('#fpNew').value;
+      const n2 = r.el.querySelector('#fpNew2').value;
+      const showErr = function (msg) { err.textContent = msg; err.style.display = 'block'; };
+      err.style.display = 'none';
+      if (n1 !== n2) return showErr('Konfirmasi password baru tidak sama.');
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          if (res && res.success) {
+            AppState.user.mustChangePassword = false;
+            r.modal.hide();
+            showToast('Berhasil', res.message, 'success');
+          } else showErr((res && res.message) || 'Gagal mengganti password.');
+        })
+        .withFailureHandler(e2 => { btn.disabled = false; showErr('Error: ' + e2.message); })
+        .changeOwnPassword(AppState.token, oldP, n1);
+    });
+  };
+
+  // Setelah masuk admin, tampilkan modal bila password masih sementara
+  const _origShowAdminRoot = showAdminRoot;
+  showAdminRoot = function () {
+    _origShowAdminRoot.apply(this, arguments);
+    if (AppState.user && AppState.user.mustChangePassword) setTimeout(openForcedPasswordChange_, 300);
+  };
 })();
