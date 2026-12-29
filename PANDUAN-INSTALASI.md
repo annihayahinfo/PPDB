@@ -53,3 +53,6 @@ Buka situs GitHub Pages, lalu tekan **Ctrl+Shift+R**. Jika data beranda tidak mu
 6. Pengguna login dengan password sementara, lalu wajib membuat password baru sebelum bisa memakai menu admin.
 
 Catatan: sesi lama pengguna yang di-reset tetap aktif sampai masa berlakunya habis (6 jam). Untuk memutusnya segera, nonaktifkan akun (Status Akun: Nonaktif) lalu aktifkan kembali.
+
+## Catatan Gambar
+Gambar sekarang ditampilkan utuh tanpa dipotong (letterbox dengan bingkai). Di Dashboard → Desain → Ukuran Gambar, kolom rasio hanya mengatur bentuk bingkai; gambar tetap utuh di dalamnya.

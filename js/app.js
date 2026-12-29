@@ -326,7 +326,6 @@ function mediaBox(url, alt, w, aspect) {
   }
   el = document.createElement('img');
   el.className = 'media-img';
-  el.setAttribute('style', 'aspect-ratio:' + a + ';');
   el.setAttribute('loading', 'lazy');
   el.setAttribute('referrerpolicy', 'no-referrer');
   el.setAttribute('src', imgUrl(url, w));
@@ -1885,8 +1884,9 @@ function applyImageStyles() {
   Object.keys(IMG_SLOTS).forEach(function (key) {
     const o = st[key]; if (!o) return;
     const decl = [];
+    // Tidak pernah dipotong: gambar selalu utuh (contain); rasio hanya mengatur bingkai
     if (o.ratio && /^[0-9]{1,2}[/][0-9]{1,2}$/.test(o.ratio)) decl.push('aspect-ratio:' + o.ratio + ' !important');
-    if (o.fit === 'cover' || o.fit === 'contain') decl.push('object-fit:' + o.fit + ' !important');
+    decl.push('object-fit:contain !important');
     const w = Number(o.w);
     if (w >= 30 && w < 100) decl.push('width:' + w + '% !important;margin-left:auto !important;margin-right:auto !important');
     if (!decl.length) return;
