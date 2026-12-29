@@ -161,7 +161,7 @@ img { max-width: 100%; display: block; }
 
 .news-card { overflow: hidden; transition: box-shadow .2s ease; }
 .news-card:hover { box-shadow: var(--shadow-md); }
-.news-card img, .news-thumb { width: 100%; aspect-ratio: 16/10; object-fit: contain; background: var(--surface-container); }
+.news-card img, .news-thumb { width: 100%; aspect-ratio: 16/10; object-fit: contain; background: transparent; padding: 0; box-shadow: none; }
 .news-tag {
   display: inline-block; background: #e8f5e9; color: var(--primary);
   font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); margin-bottom: 8px;
@@ -188,7 +188,7 @@ img { max-width: 100%; display: block; }
 .pmb-syarat-box { background: var(--primary-container); color: #fff; border-radius: var(--radius-lg); padding: 24px; }
 .pmb-syarat-box li { margin-bottom: 8px; }
 
-.gallery-album-card img { aspect-ratio: 4/3; object-fit: contain; }
+.gallery-album-card img { aspect-ratio: 4/3; object-fit: contain; background: transparent; padding: 0; box-shadow: none; }
 
 /* ── Login Overlay ── */
 .login-overlay {
@@ -256,8 +256,8 @@ img { max-width: 100%; display: block; }
 .status-draft, .status-inactive { background: #f3f4f6; color: #4b5563; }
 
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px; }
-.photo-card { background: var(--surface-container-lowest); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-soft); }
-.photo-card img { aspect-ratio: 4/3; object-fit: contain; }
+.photo-card { background: transparent; border-radius: var(--radius-md); overflow: hidden; box-shadow: none; }
+.photo-card img { aspect-ratio: 4/3; object-fit: contain; background: transparent; padding: 0; box-shadow: none; }
 .photo-card-body { padding: 10px 12px; }
 
 .section-header-admin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
@@ -272,7 +272,7 @@ img { max-width: 100%; display: block; }
 @keyframes skeleton-loading { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
 /* ── Media / Thumbnail gambar ── */
-.media-img { width: 100%; height: auto; object-fit: contain; display: block; background: var(--surface-container); border-radius: inherit; }
+.media-img { width: 100%; height: auto; object-fit: contain; display: block; background: transparent; padding: 0; box-shadow: none; border-radius: inherit; }
 .media-ph { width: 100%; display: flex; align-items: center; justify-content: center; background: var(--surface-container); color: var(--outline); }
 .media-ph i { font-size: 2.2rem; }
 .img-field-preview { width: 160px; border-radius: var(--radius-sm); overflow: hidden; margin-top: 8px; }
@@ -351,3 +351,9 @@ img { max-width: 100%; display: block; }
 @media (min-width: 768px) { .img-slot-row { grid-template-columns: 200px 1fr 170px; } }
 .admin-back-bar { position: fixed; right: 18px; bottom: 18px; z-index: 1030; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-full); padding: 10px 18px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.25); display: none; }
 .admin-back-bar.show { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Logo sekolah: tanpa latar putih, bagian putih gambar menyatu dengan navbar */
+.brand-icon img, .brand-icon .media-img {
+  background: transparent !important; padding: 0 !important; box-shadow: none !important;
+  mix-blend-mode: multiply; object-fit: contain;
+}
