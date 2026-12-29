@@ -1,0 +1,44 @@
+# Panduan Instalasi SDIT Annihayah (Frontend GitHub Pages + API Apps Script)
+
+Arsitektur: **frontend** (folder ini) di GitHub Pages, **backend** (`Api.gs` + `Kode.gs`) di Google Apps Script.
+
+## Bagian A — Backend di Apps Script
+
+1. Buka project Apps Script yang sudah berisi `Kode.gs`.
+2. Di `Kode.gs`, cari fungsi `doGet` lama (yang memanggil `HtmlService.createTemplateFromFile('Index')`) lalu **hapus seluruh fungsinya**. Nama `doGet` sekarang ada di `Api.gs`, jadi kalau tidak dihapus akan terjadi error "duplicate function".
+3. Klik **+** di sebelah Files → pilih **Script** → beri nama `Api` → tempel isi `Api.gs` (berkas terpisah dari panduan ini) → Simpan.
+4. Klik **Deploy → New deployment** → ikon roda gigi → pilih **Web app**:
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   - Klik **Deploy**, lalu salin URL yang berakhiran `/exec`.
+5. Buka URL `/exec` tersebut di browser. Harus tampil teks seperti `{"ok":true,...,"status":"running"}`.
+
+> Setiap kali mengubah kode `.gs`, lakukan **Deploy → Manage deployments → Edit → New version → Deploy**. Tanpa ini, perubahan tidak aktif.
+
+## Bagian B — Isi alamat API di frontend
+
+Buka `js/config.js`, ganti `GANTI_DENGAN_ID_DEPLOYMENT` dengan bagian dari URL `/exec` tadi, sehingga URL lengkapnya tersimpan di `GAS_URL`. Lakukan ini **sebelum** push.
+
+## Bagian C — Upload ke GitHub
+
+Ikuti panduan Git yang sama dengan skill deploy GitHub Pages. Folder yang di-`git init` adalah **folder yang berisi `index.html`** (folder ini), bukan folder induknya.
+
+1. Cek dulu: `dir` (Windows) atau `ls` (Mac/Linux) harus menampilkan `index.html` di daftar.
+2. `git init`
+3. `git add .`
+4. `git commit -m "Versi awal SDIT Annihayah"`
+5. `git branch -M main`
+6. `git remote add origin https://github.com/USERNAME/NAMA-REPO.git`
+7. `git push -u origin main` (password = Personal Access Token)
+8. Di GitHub: **Settings → Pages → Deploy from a branch → main / (root) → Save**.
+
+Jangan pernah upload lewat tombol "Upload files" di web GitHub karena struktur folder `css/` dan `js/` akan rusak.
+
+## Bagian D — Uji
+
+Buka situs GitHub Pages, lalu tekan **Ctrl+Shift+R**. Jika data beranda tidak muncul, buka F12 → tab Console dan cek pesannya.
+
+## Catatan keamanan
+
+- Ganti password akun default (`123456`) segera setelah akun dibuat.
+- Jangan memasukkan token atau password ke dalam berkas frontend. Hanya `GAS_URL` yang boleh ada di sana.
